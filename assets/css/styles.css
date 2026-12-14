@@ -137,10 +137,89 @@ img {
 }
 
 /*=============== HEADER & NAV ===============*/
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--body-color);
+  z-index: var(--z-fixed);
+  transition: box-shadow .4s, background-color .4s;
+}
 
+.nav {
+  height: var(--header-height);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+.nav_logo {
+  display: inline-flex;
+  align-items: center;
+  column-gap: .5rem;
+  color: var(--first-color);
+  font-weight: var(--font-medium);
+}
+
+.nav_logo i {
+  font-size: 1.25rem;
+}
 
 /* Navigation for mobile devices */
+@media screen and (max-width: 1150px) {
+  .nav_menu {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background-color: var(--container-color);
+    box-shadow: 0 -8px 32px hsla(0, 0%, 0%, .1);
+    padding: 1.25rem 4rem;
+    transition: background-color .4s;
+  }
+}
 
+.nav_list {
+  display: flex;
+  justify-content: space-between;
+}
+
+.nav_link {
+  color: var(--text-color);
+  transition: color .4s;
+}
+
+.nav_link span {
+  display: none;
+}
+
+.nav_link i {
+  font-size: 1.25rem;
+}
+
+.nav_link:hover {
+  color: var(--first-color);
+}
+
+.nav_actions {
+  display: flex;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.nav_actions i {
+  font-size: 1.25rem;
+  color: var(--title-color);
+  cursor: pointer;
+  transition: color .4s;
+}
+
+.nav_actions i:hover {
+  color: var(--first-color);
+}
 
 /* Add shadow header */
 
@@ -149,16 +228,139 @@ img {
 
 
 /*=============== SEARCH ===============*/
+.search {
+  position: fixed;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-fixed);
+  background-color: hsla(230, 12%, 96%, .6);
+  backdrop-filter: blur(16px);
+  padding: 8rem 1.5rem;
+  transition: top .4s;
+}
 
+.search_form {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
+  background-color: var(--container-color);
+  border: 2px solid var(--border-color);
+  padding-inline: 1rem;
+}
+
+.search_icon {
+  font-size: 1.25rem;
+  color: var(--title-color);
+}
+
+.search_input {
+  width: 100%;
+  padding-block: 1rem;
+  background-color: var(--container-color);
+  color: var(--text-color);
+}
+
+.search_close {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  font-size: 2rem;
+  color: var(--title-color);
+  cursor: pointer;
+}
 
 /* Show search */
-
+.show-search {
+  top: 0;
+}
 
 /*=============== LOGIN ===============*/
+.login {
+  position: fixed;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-fixed);
+  background-color: hsla(230, 12%, 96%, .6);
+  backdrop-filter: blur(16px);
+  align-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  transition: top .4s;
+}
 
+.login_form {
+  background-color: var(--container-color);
+  padding: 2rem 1.5rem;
+  border: 2px solid var(--border-color);
+  row-gap: 1.25rem;
+}
+
+.login_title {
+  font-size: var(--h2-font-size);
+}
+
+.login_group {
+  row-gap: 1.25rem;
+}
+
+.login_label {
+  display: block;
+  text-align: initial;
+  color: var(--title-color);
+  font-weight: var(--font-medium);
+  margin-bottom: .25rem;
+}
+
+.login_input {
+  width: 100%;
+  background-color: var(--container-color);
+  border: 2px solid var(--border-color);
+  padding: 1rem;
+  color: var(--text-color);
+}
+
+.login_signup,
+.login_forgot {
+  display: block;
+  font-size: var(--small-font-size);
+}
+
+.login_signup {
+  margin-bottom: 0.5rem;
+}
+
+.login_signup a {
+  color: var(--first-color);
+  font-weight: var(--font-medium);
+}
+
+.login_forgot {
+  color: var(--first-color);
+  margin-bottom: 1.25rem;
+}
+
+.login_button {
+  width: 100%;
+  cursor: pointer;
+}
+
+.login_close {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  font-size: 2rem;
+  color: var(--title-color);
+  cursor: pointer;
+}
 
 /* Show login */
-
+.show-login {
+  top: 0;
+}
 
 /*=============== HOME ===============*/
 
@@ -167,7 +369,18 @@ img {
 
 
 /*=============== BUTTON ===============*/
+.button {
+  display: inline-block;
+  background-color: var(--first-color);
+  color: var(--white-color);
+  font-weight: var(--font-semi-bold);
+  padding: 1rem 1.5rem;
+  transition: box-shadow .4s;
+}
 
+.button:hover {
+  box-shadow: 0 4px 32px hsla(230, 72%, 32%, .4);
+}
 
 /*=============== SERVICES ===============*/
 
