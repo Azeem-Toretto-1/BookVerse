@@ -37,10 +37,33 @@ if(loginClose){
 }
 
 /*=============== ADD SHADOW HEADER ===============*/
-
+const shadowHeader = () =>{
+   const header = document.getElementById('header')
+   // Add the .scroll-header class if the bottom scroll of the viewport is greater than 50
+   this.scrollY >= 50 ? header.classList.add('shadow-header') 
+                      : header.classList.remove('shadow-header')
+}
+window.addEventListener('scroll', shadowHeader)
 
 /*=============== HOME SWIPER ===============*/
+let swiperHome = new Swiper('.home_swiper', {
+  loop: true,
+  spaceBetween: -24,
+  grabCursor: true,
+  slidesPerView: "auto",
+  centeredSlides: "auto",
 
+  autoplay: {
+    delay: 3000,
+    disableOnInteraction: false,
+  },
+
+  breakpoints: {
+    1220: {
+        spaceBetween: -32,
+    }
+  }
+});
 
 /*=============== FEATURED SWIPER ===============*/
 

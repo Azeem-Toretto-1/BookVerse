@@ -222,7 +222,9 @@ img {
 }
 
 /* Add shadow header */
-
+.shadow-header {
+  box-shadow: 0 2px 16px hsla(0, 0%, 0%, .1);
+}
 
 /* Active link */
 
@@ -363,10 +365,47 @@ img {
 }
 
 /*=============== HOME ===============*/
+.home_swiper {
+  margin: initial;
+}
 
+.home_container {
+  padding-top: 2rem;
+  row-gap: 2.5rem;
+}
+
+.home_data {
+  text-align: center;
+}
+
+.home_title {
+  font-size: var(--biggest-font-size);
+  margin-bottom: 1rem;
+}
+
+.home_description {
+  margin-bottom: 2rem;
+}
+
+.home_images {
+  display: grid;
+}
+
+.home_article,
+.home_img {
+  width: 220px;
+  transition: scale .4s;
+}
+
+.home_article {
+  scale: .8;
+}
 
 /* Swiper class */
-
+.swiper-slide-active,
+.swiper-slide-duplicate-active {
+  scale: 1;
+}
 
 /*=============== BUTTON ===============*/
 .button {
