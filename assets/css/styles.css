@@ -524,7 +524,39 @@ img {
 }
 
 /*=============== DISCOUNT ===============*/
+.discount_container {
+  row-gap: 3.5rem;
+}
 
+.discount_data {
+  text-align: center;
+}
+
+.discount_title {
+  margin-bottom: 1rem;
+}
+
+.discount_description {
+  margin-bottom: 2rem;
+}
+
+.discount_images {
+  display: flex;
+  justify-content: center;
+}
+
+.discount_img-1,
+.discount_img-2 {
+  width: 170px;
+}
+
+.discount_img-1 {
+  transform: translateX(1rem) rotate(-10deg);
+}
+
+.discount_img-2 {
+  transform: translateX(-1rem) rotate(10deg);
+}
 
 /*=============== NEW ===============*/
 
