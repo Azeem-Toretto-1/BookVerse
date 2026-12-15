@@ -422,7 +422,25 @@ img {
 }
 
 /*=============== SERVICES ===============*/
+.services_container {
+  row-gap: 3rem;
+}
 
+.services_card {
+  text-align: center;
+}
+
+.services_card i {
+  display: block;
+  font-size: 3rem;
+  color: var(--first-color);
+  margin-bottom: 1rem;
+}
+
+.services_title {
+  font-size: var(--h3-font-size);
+  margin-bottom: 0.5rem;
+}
 
 /*=============== FEATURED ===============*/
 
