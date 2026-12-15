@@ -87,7 +87,18 @@ let swiperFeatured = new Swiper('.featured_swiper', {
 });
 
 /*=============== NEW SWIPER ===============*/
+let swiperNew = new Swiper('.new_swiper', {
+  loop: true,
+  spaceBetween: 16,
+  grabCursor: true,
+  slidesPerView: "auto",
 
+  breakpoints: {
+    1150: {
+        slidesPerView: 3,
+    }
+  }
+});
 
 /*=============== TESTIMONIAL SWIPER ===============*/
 
