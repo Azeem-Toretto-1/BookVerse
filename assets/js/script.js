@@ -101,7 +101,20 @@ let swiperNew = new Swiper('.new_swiper', {
 });
 
 /*=============== TESTIMONIAL SWIPER ===============*/
+let swiperTestimonial = new Swiper('.testimonial_swiper', {
+  loop: true,
+  spaceBetween: 16,
+  grabCursor: true,
+  slidesPerView: "auto",
+  centeredSlides: "auto",
 
+  breakpoints: {
+    1150: {
+        slidesPerView: 3,
+        centeredSlides: false,
+    }
+  }
+});
 
 /*=============== SHOW SCROLL UP ===============*/ 
 
