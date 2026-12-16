@@ -10,9 +10,11 @@
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   let currentUser = null;
+  let authReady = false;
   let authSubscription = null;
   let isLoggingIn = false;
   let isLoggingOut = false;
+  const authChangeListeners = new Set();
 
   function escapeHTML(str) {
     if (global.BookStore?.escapeHTML) return global.BookStore.escapeHTML(str);
@@ -41,10 +43,10 @@
       const name = escapeHTML(getDisplayName(currentUser));
       container.innerHTML = `
         <div class="nav_user-menu">
-          <span class="nav_user-pill" title="${escapeHTML(currentUser.email || name)}">
-            <i class="ri-user-3-fill" aria-hidden="true"></i>
+          <a href="dashboard.html" class="nav_user-pill nav_dashboard-link" title="Open Dashboard (${escapeHTML(currentUser.email || name)})">
+            <i class="ri-dashboard-line" aria-hidden="true"></i>
             <span class="nav_user-name">${name}</span>
-          </span>
+          </a>
           <button type="button" class="nav_logout-btn" id="logout-button" aria-label="Log out" title="Log out">
             <i class="ri-logout-box-r-line" aria-hidden="true"></i>
             <span class="nav_logout-text">Logout</span>
@@ -288,6 +290,16 @@
     }
   }
 
+  function notifyAuthListeners() {
+    authChangeListeners.forEach((fn) => {
+      try {
+        fn(currentUser);
+      } catch (err) {
+        console.error("[AuthSession] Listener error:", err);
+      }
+    });
+  }
+
   function applySession(session) {
     const nextUser = session?.user || null;
     const prevUserId = currentUser?.id || null;
@@ -295,7 +307,9 @@
     const changed = nextUserId !== prevUserId;
 
     currentUser = nextUser;
+    authReady = true;
     renderNavAuth();
+    notifyAuthListeners();
 
     if (changed && global.BookStore?.setAuthenticatedUser) {
       // Defer outside onAuthStateChange callback to avoid auth-lock deadlocks
@@ -316,9 +330,13 @@
       const { data, error } = await global.supabaseClient.auth.getSession();
       if (!error) {
         applySession(data?.session || null);
+      } else {
+        authReady = true;
+        notifyAuthListeners();
       }
     } catch {
-      // Keep guest UI on network failure
+      authReady = true;
+      notifyAuthListeners();
     }
 
     // Subscribe to auth state changes once (prevent duplicate listeners)
@@ -347,6 +365,28 @@
 
   global.AuthSession = {
     getUser: () => currentUser,
+    isReady: () => authReady,
+    onChange: (fn) => {
+      authChangeListeners.add(fn);
+      if (authReady) {
+        try {
+          fn(currentUser);
+        } catch (err) {
+          console.error("[AuthSession] Listener error:", err);
+        }
+      }
+      return () => authChangeListeners.delete(fn);
+    },
+    refreshUser: async () => {
+      if (!global.supabaseClient?.auth) return null;
+      const { data } = await global.supabaseClient.auth.getUser();
+      if (data?.user) {
+        currentUser = data.user;
+        renderNavAuth();
+        notifyAuthListeners();
+      }
+      return currentUser;
+    },
     openLoginOverlay,
     closeLoginOverlay,
     logout: handleLogout,
