@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /assets/
+
+Disallow: /dashboard.html
+Disallow: /checkout.html
+Disallow: /signup.html
+Disallow: /forgot-password.html
+Disallow: /reset-password.html
+
+# Add absolute Sitemap URL once production domain is confirmed:
+# Sitemap: https://your-production-domain.com/sitemap.xml

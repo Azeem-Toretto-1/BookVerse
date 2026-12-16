@@ -7,6 +7,50 @@
   const Store = global.BookStore;
   const UI = global.StoreUI;
 
+  function updateBookSEO(book) {
+    const desc = (book.description || "").slice(0, 155);
+    const setMeta = (selector, value) => {
+      const el = document.querySelector(selector);
+      if (el && value) el.setAttribute("content", value);
+    };
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', `${book.title} | Online Bookstore`);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:image"]', book.image_url);
+    setMeta('meta[name="twitter:title"]', `${book.title} | Online Bookstore`);
+    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[name="twitter:image"]', book.image_url);
+
+    let ldEl = document.getElementById("book-jsonld");
+    if (!ldEl) {
+      ldEl = document.createElement("script");
+      ldEl.type = "application/ld+json";
+      ldEl.id = "book-jsonld";
+      document.head.appendChild(ldEl);
+    }
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "Book",
+      name: book.title,
+      description: book.description,
+      image: book.image_url,
+      offers: {
+        "@type": "Offer",
+        price: Number(book.price).toFixed(2),
+        priceCurrency: "USD",
+        availability:
+          book.stock > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+      },
+    };
+    if (book.author && book.author !== "Unknown Author") {
+      schema.author = { "@type": "Person", name: book.author };
+    }
+    ldEl.textContent = JSON.stringify(schema);
+  }
+
   function getBookIdFromURL() {
     const params = new URLSearchParams(global.location.search);
     return params.get("id");
@@ -61,7 +105,8 @@
       return;
     }
 
-    document.title = `${book.title} - E-Book`;
+    document.title = `${book.title} | Online Bookstore`;
+    updateBookSEO(book);
     Store.trackRecentlyViewed(book.id);
 
     const esc = Store.escapeHTML;
