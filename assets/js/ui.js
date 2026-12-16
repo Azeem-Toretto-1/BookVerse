@@ -152,6 +152,21 @@
       `;
       document.body.appendChild(wish);
     }
+
+    if (!document.getElementById("cart-button")) {
+      const fab = document.createElement("button");
+      fab.type = "button";
+      fab.id = "cart-button";
+      fab.className = "floating-cart-btn";
+      fab.setAttribute("aria-label", "Open shopping cart");
+      fab.setAttribute("title", "Shopping Cart");
+      fab.innerHTML = `
+        <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+        <span class="floating-cart-btn__label">Cart</span>
+        <span class="nav_badge floating-cart-btn__badge" id="cart-badge">0</span>
+      `;
+      document.body.appendChild(fab);
+    }
   }
 
   /* ==================== QUICK VIEW MODAL ==================== */
@@ -695,10 +710,47 @@
     });
   }
 
+  function initScrollRevealObserver() {
+    const targets = [
+      document.getElementById("catalog"),
+      document.getElementById("recently-viewed"),
+    ].filter(Boolean);
+
+    if (targets.length === 0) return;
+
+    const reducedMotion =
+      global.matchMedia &&
+      global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion || typeof global.IntersectionObserver !== "function") {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const observer = new global.IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            entry.target.classList.remove("reveal-pending");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    targets.forEach((el) => {
+      el.classList.add("reveal-pending");
+      observer.observe(el);
+    });
+  }
+
   function init() {
     ensureOverlays();
     bindGlobalEvents();
     initSearch();
+    initScrollRevealObserver();
     updateBadgesAndHearts();
 
     Store.on("books:loading", () => {
