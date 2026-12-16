@@ -1,7 +1,7 @@
 /**
  * Central BookStore & State Manager
  * Single source of truth for Supabase books, Cart, Wishlist, and Recently Viewed.
- * Designed for guest LocalStorage persistence with future Supabase auth sync hooks.
+ * Supports guest LocalStorage persistence and authenticated Supabase sync (cart_items & wishlist_items).
  */
 (function (global) {
   "use strict";
@@ -22,12 +22,17 @@
     booksById: new Map(),
     loading: true,
     error: null,
+    activeUserId: null,
     cart: loadJSON(STORAGE_KEYS.CART, []),
     wishlist: loadJSON(STORAGE_KEYS.WISHLIST, []),
     recentlyViewed: loadJSON(STORAGE_KEYS.RECENT, []),
   };
 
   const listeners = new Map();
+  let booksFetchPromise = null;
+  let syncInFlightPromise = null;
+  let syncInFlightUserId = null;
+  let lastSyncedUserId = null;
 
   function loadJSON(key, fallback) {
     try {
@@ -45,6 +50,14 @@
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
       // Ignore quota / private mode errors gracefully
+    }
+  }
+
+  function removeStorageKey(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore storage errors gracefully
     }
   }
 
@@ -162,42 +175,51 @@
     if (!force && state.books.length > 0 && !state.error) {
       return state.books;
     }
+    if (!force && booksFetchPromise) {
+      return booksFetchPromise;
+    }
 
     state.loading = true;
     state.error = null;
     emit("books:loading", true);
 
-    try {
-      if (!global.supabaseClient) {
-        throw new Error("Supabase client is not initialized.");
+    booksFetchPromise = (async () => {
+      try {
+        if (!global.supabaseClient) {
+          throw new Error("Supabase client is not initialized.");
+        }
+
+        const { data, error } = await global.supabaseClient
+          .from("books")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          throw new Error(error.message || "Failed to fetch books from database.");
+        }
+
+        const normalized = (data || []).map(normalizeBook);
+        state.books = normalized;
+        state.booksById = new Map(normalized.map((b) => [b.id, b]));
+        state.loading = false;
+        state.error = null;
+
+        emit("books:updated", state.books);
+        emit("cart:updated", getCartItemsDetailed());
+        emit("wishlist:updated", getWishlistBooks());
+        emit("recent:updated", getRecentlyViewedBooks());
+        return state.books;
+      } catch (err) {
+        state.loading = false;
+        state.error = err?.message || "Unable to load books right now.";
+        emit("books:error", state.error);
+        return [];
+      } finally {
+        booksFetchPromise = null;
       }
+    })();
 
-      const { data, error } = await global.supabaseClient
-        .from("books")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        throw new Error(error.message || "Failed to fetch books from database.");
-      }
-
-      const normalized = (data || []).map(normalizeBook);
-      state.books = normalized;
-      state.booksById = new Map(normalized.map((b) => [b.id, b]));
-      state.loading = false;
-      state.error = null;
-
-      emit("books:updated", state.books);
-      emit("cart:updated", getCartItemsDetailed());
-      emit("wishlist:updated", getWishlistBooks());
-      emit("recent:updated", getRecentlyViewedBooks());
-      return state.books;
-    } catch (err) {
-      state.loading = false;
-      state.error = err?.message || "Unable to load books right now.";
-      emit("books:error", state.error);
-      return [];
-    }
+    return booksFetchPromise;
   }
 
   function getBookById(id) {
@@ -228,6 +250,80 @@
     return state.books
       .filter((b) => b.id !== target.id && b.category.toLowerCase() === cat)
       .slice(0, limit);
+  }
+
+  /* ==================== PERSISTENCE HELPERS ==================== */
+  function persistGuestCart() {
+    if (state.activeUserId) return;
+    saveJSON(STORAGE_KEYS.CART, state.cart);
+  }
+
+  function persistGuestWishlist() {
+    if (state.activeUserId) return;
+    saveJSON(STORAGE_KEYS.WISHLIST, state.wishlist);
+  }
+
+  async function persistCartItemToSupabase(userId, bookId, quantity) {
+    if (!userId || !global.supabaseClient) return;
+    try {
+      if (quantity <= 0) {
+        const { error } = await global.supabaseClient
+          .from("cart_items")
+          .delete()
+          .eq("user_id", userId)
+          .eq("book_id", bookId);
+        if (error) throw error;
+      } else {
+        const { error } = await global.supabaseClient
+          .from("cart_items")
+          .upsert(
+            { user_id: userId, book_id: bookId, quantity },
+            { onConflict: "user_id,book_id" }
+          );
+        if (error) throw error;
+      }
+    } catch (err) {
+      console.warn("[BookStore] Failed to persist cart item:", err?.message || err);
+      global.Toast?.error("Could not sync cart change to your account.");
+    }
+  }
+
+  async function persistClearCartToSupabase(userId) {
+    if (!userId || !global.supabaseClient) return;
+    try {
+      const { error } = await global.supabaseClient
+        .from("cart_items")
+        .delete()
+        .eq("user_id", userId);
+      if (error) throw error;
+    } catch (err) {
+      console.warn("[BookStore] Failed to clear account cart:", err?.message || err);
+    }
+  }
+
+  async function persistWishlistItemToSupabase(userId, bookId, added) {
+    if (!userId || !global.supabaseClient) return;
+    try {
+      if (added) {
+        const { error } = await global.supabaseClient
+          .from("wishlist_items")
+          .upsert(
+            { user_id: userId, book_id: bookId },
+            { onConflict: "user_id,book_id", ignoreDuplicates: true }
+          );
+        if (error) throw error;
+      } else {
+        const { error } = await global.supabaseClient
+          .from("wishlist_items")
+          .delete()
+          .eq("user_id", userId)
+          .eq("book_id", bookId);
+        if (error) throw error;
+      }
+    } catch (err) {
+      console.warn("[BookStore] Failed to persist wishlist item:", err?.message || err);
+      global.Toast?.error("Could not sync wishlist change to your account.");
+    }
   }
 
   /* ==================== CART ==================== */
@@ -266,8 +362,11 @@
       state.cart.push({ id, quantity: qtyToAdd });
     }
 
-    saveJSON(STORAGE_KEYS.CART, state.cart);
+    persistGuestCart();
     emit("cart:updated", getCartItemsDetailed());
+    if (state.activeUserId) {
+      persistCartItemToSupabase(state.activeUserId, id, nextQty);
+    }
     return { ok: true, book, quantity: nextQty };
   }
 
@@ -279,16 +378,23 @@
     const nextQty = parseInt(quantity, 10);
     if (!Number.isFinite(nextQty) || nextQty <= 0) {
       state.cart.splice(idx, 1);
-      saveJSON(STORAGE_KEYS.CART, state.cart);
+      persistGuestCart();
       emit("cart:updated", getCartItemsDetailed());
+      if (state.activeUserId) {
+        persistCartItemToSupabase(state.activeUserId, id, 0);
+      }
       return { ok: true, removed: true };
     }
 
     const book = getBookById(id);
     if (book && nextQty > book.stock) {
-      state.cart[idx].quantity = Math.max(1, book.stock);
-      saveJSON(STORAGE_KEYS.CART, state.cart);
+      const clampedQty = Math.max(1, book.stock);
+      state.cart[idx].quantity = clampedQty;
+      persistGuestCart();
       emit("cart:updated", getCartItemsDetailed());
+      if (state.activeUserId) {
+        persistCartItemToSupabase(state.activeUserId, id, clampedQty);
+      }
       return {
         ok: false,
         clamped: true,
@@ -297,8 +403,11 @@
     }
 
     state.cart[idx].quantity = nextQty;
-    saveJSON(STORAGE_KEYS.CART, state.cart);
+    persistGuestCart();
     emit("cart:updated", getCartItemsDetailed());
+    if (state.activeUserId) {
+      persistCartItemToSupabase(state.activeUserId, id, nextQty);
+    }
     return { ok: true, quantity: nextQty };
   }
 
@@ -307,8 +416,11 @@
     const before = state.cart.length;
     state.cart = state.cart.filter((item) => item.id !== id);
     if (state.cart.length !== before) {
-      saveJSON(STORAGE_KEYS.CART, state.cart);
+      persistGuestCart();
       emit("cart:updated", getCartItemsDetailed());
+      if (state.activeUserId) {
+        persistCartItemToSupabase(state.activeUserId, id, 0);
+      }
       return true;
     }
     return false;
@@ -316,8 +428,11 @@
 
   function clearCart() {
     state.cart = [];
-    saveJSON(STORAGE_KEYS.CART, state.cart);
+    persistGuestCart();
     emit("cart:updated", []);
+    if (state.activeUserId) {
+      persistClearCartToSupabase(state.activeUserId);
+    }
   }
 
   function getCartItemsDetailed() {
@@ -363,6 +478,7 @@
     const id = String(bookId);
     const book = getBookById(id);
     const exists = state.wishlist.includes(id);
+    const added = !exists;
 
     if (exists) {
       state.wishlist = state.wishlist.filter((item) => item !== id);
@@ -370,9 +486,12 @@
       state.wishlist.unshift(id);
     }
 
-    saveJSON(STORAGE_KEYS.WISHLIST, state.wishlist);
+    persistGuestWishlist();
     emit("wishlist:updated", getWishlistBooks());
-    return { added: !exists, book };
+    if (state.activeUserId) {
+      persistWishlistItemToSupabase(state.activeUserId, id, added);
+    }
+    return { added, book };
   }
 
   function getWishlistBooks() {
@@ -403,56 +522,197 @@
       .filter(Boolean);
   }
 
-  /* ==================== FUTURE AUTH SYNC HOOKS ==================== */
+  /* ==================== AUTHENTICATED SUPABASE SYNC ==================== */
   async function syncCartWithSupabase(userId) {
-    if (!userId || !global.supabaseClient) return;
-    // Future phase: merge guest localStorage cart with `cart_items` table
+    if (!userId || !global.supabaseClient) return false;
+
+    const guestCartRaw = loadJSON(STORAGE_KEYS.CART, []);
     const { data, error } = await global.supabaseClient
       .from("cart_items")
       .select("book_id, quantity")
       .eq("user_id", userId);
 
     if (error) {
-      console.warn("[BookStore] Cart sync skipped:", error.message);
-      return;
+      console.warn("[BookStore] Cart fetch failed:", error.message);
+      return false;
     }
 
     const merged = new Map();
+
+    // Load existing account cart items (validate against catalog if loaded)
     (data || []).forEach((row) => {
-      merged.set(String(row.book_id), row.quantity);
+      const id = String(row.book_id);
+      const qty = Math.max(1, parseInt(row.quantity, 10) || 1);
+      const book = getBookById(id);
+      if (state.books.length > 0) {
+        if (!book || book.stock <= 0) return;
+        merged.set(id, Math.min(qty, book.stock));
+      } else {
+        merged.set(id, qty);
+      }
     });
-    state.cart.forEach((item) => {
-      const prev = merged.get(item.id) || 0;
-      merged.set(item.id, Math.max(prev, item.quantity));
-    });
+
+    // Merge guest cart items if present
+    const rowsToUpsert = [];
+    if (guestCartRaw.length > 0) {
+      guestCartRaw.forEach((guestItem) => {
+        const id = String(guestItem?.id || "");
+        const guestQty = parseInt(guestItem?.quantity, 10) || 0;
+        if (!id || guestQty <= 0) return;
+
+        const book = getBookById(id);
+        // Ignore invalid/deleted or out-of-stock books
+        if (!book || book.stock <= 0) return;
+
+        const existingQty = merged.get(id) || 0;
+        const clampedQty = Math.min(existingQty + guestQty, book.stock);
+        if (clampedQty <= 0) return;
+
+        merged.set(id, clampedQty);
+        rowsToUpsert.push({
+          user_id: userId,
+          book_id: id,
+          quantity: clampedQty,
+        });
+      });
+
+      if (rowsToUpsert.length > 0) {
+        const { error: upsertError } = await global.supabaseClient
+          .from("cart_items")
+          .upsert(rowsToUpsert, { onConflict: "user_id,book_id" });
+
+        if (upsertError) {
+          console.warn("[BookStore] Cart merge upsert failed:", upsertError.message);
+          return false;
+        }
+      }
+
+      // Clear guest cart only after Supabase merge succeeds
+      removeStorageKey(STORAGE_KEYS.CART);
+    }
+
+    if (state.activeUserId !== userId) return false;
 
     state.cart = Array.from(merged.entries()).map(([id, quantity]) => ({
       id,
       quantity,
     }));
-    saveJSON(STORAGE_KEYS.CART, state.cart);
     emit("cart:updated", getCartItemsDetailed());
+    return true;
   }
 
   async function syncWishlistWithSupabase(userId) {
-    if (!userId || !global.supabaseClient) return;
+    if (!userId || !global.supabaseClient) return false;
+
+    const guestWishlistRaw = loadJSON(STORAGE_KEYS.WISHLIST, []);
     const { data, error } = await global.supabaseClient
       .from("wishlist_items")
       .select("book_id")
       .eq("user_id", userId);
 
     if (error) {
-      console.warn("[BookStore] Wishlist sync skipped:", error.message);
+      console.warn("[BookStore] Wishlist fetch failed:", error.message);
+      return false;
+    }
+
+    const accountIds = (data || [])
+      .map((row) => String(row.book_id))
+      .filter((id) => (state.books.length > 0 ? Boolean(getBookById(id)) : true));
+
+    const mergedSet = new Set(accountIds);
+    const newRowsToInsert = [];
+
+    if (guestWishlistRaw.length > 0) {
+      guestWishlistRaw.forEach((rawId) => {
+        const id = String(rawId || "");
+        if (!id) return;
+        const book = getBookById(id);
+        if (!book) return; // Ignore invalid/deleted book IDs
+
+        if (!mergedSet.has(id)) {
+          mergedSet.add(id);
+          newRowsToInsert.push({ user_id: userId, book_id: id });
+        }
+      });
+
+      if (newRowsToInsert.length > 0) {
+        const { error: upsertError } = await global.supabaseClient
+          .from("wishlist_items")
+          .upsert(newRowsToInsert, {
+            onConflict: "user_id,book_id",
+            ignoreDuplicates: true,
+          });
+
+        if (upsertError) {
+          console.warn("[BookStore] Wishlist merge upsert failed:", upsertError.message);
+          return false;
+        }
+      }
+
+      // Clear guest wishlist only after Supabase merge succeeds
+      removeStorageKey(STORAGE_KEYS.WISHLIST);
+    }
+
+    if (state.activeUserId !== userId) return false;
+
+    state.wishlist = Array.from(mergedSet);
+    emit("wishlist:updated", getWishlistBooks());
+    return true;
+  }
+
+  async function setAuthenticatedUser(userId) {
+    const normalizedId = userId ? String(userId) : null;
+
+    if (!normalizedId) {
+      // Logout: stop displaying account data and restore guest localStorage state
+      state.activeUserId = null;
+      lastSyncedUserId = null;
+      syncInFlightPromise = null;
+      syncInFlightUserId = null;
+      state.cart = loadJSON(STORAGE_KEYS.CART, []);
+      state.wishlist = loadJSON(STORAGE_KEYS.WISHLIST, []);
+      emit("cart:updated", getCartItemsDetailed());
+      emit("wishlist:updated", getWishlistBooks());
       return;
     }
 
-    const merged = new Set([
-      ...state.wishlist,
-      ...(data || []).map((row) => String(row.book_id)),
-    ]);
-    state.wishlist = Array.from(merged);
-    saveJSON(STORAGE_KEYS.WISHLIST, state.wishlist);
-    emit("wishlist:updated", getWishlistBooks());
+    state.activeUserId = normalizedId;
+
+    if (syncInFlightPromise && syncInFlightUserId === normalizedId) {
+      return syncInFlightPromise;
+    }
+    if (lastSyncedUserId === normalizedId) {
+      return;
+    }
+
+    syncInFlightUserId = normalizedId;
+    syncInFlightPromise = (async () => {
+      try {
+        // Ensure books catalog is loaded before validating stock & book IDs
+        if (state.books.length === 0) {
+          await fetchBooks();
+        }
+        if (state.activeUserId !== normalizedId) return;
+
+        const [cartOk, wishOk] = await Promise.all([
+          syncCartWithSupabase(normalizedId),
+          syncWishlistWithSupabase(normalizedId),
+        ]);
+
+        if (cartOk && wishOk && state.activeUserId === normalizedId) {
+          lastSyncedUserId = normalizedId;
+        }
+      } catch (err) {
+        console.warn("[BookStore] Account sync failed:", err?.message || err);
+      } finally {
+        if (syncInFlightUserId === normalizedId) {
+          syncInFlightPromise = null;
+          syncInFlightUserId = null;
+        }
+      }
+    })();
+
+    return syncInFlightPromise;
   }
 
   global.BookStore = {
@@ -489,5 +749,6 @@
     getRecentlyViewedBooks,
     syncCartWithSupabase,
     syncWishlistWithSupabase,
+    setAuthenticatedUser,
   };
 })(window);

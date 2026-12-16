@@ -290,13 +290,18 @@
 
   function applySession(session) {
     const nextUser = session?.user || null;
-    const changed = nextUser?.id !== currentUser?.id;
+    const prevUserId = currentUser?.id || null;
+    const nextUserId = nextUser?.id || null;
+    const changed = nextUserId !== prevUserId;
+
     currentUser = nextUser;
     renderNavAuth();
 
-    if (changed && nextUser && global.BookStore) {
-      global.BookStore.syncCartWithSupabase?.(nextUser.id);
-      global.BookStore.syncWishlistWithSupabase?.(nextUser.id);
+    if (changed && global.BookStore?.setAuthenticatedUser) {
+      // Defer outside onAuthStateChange callback to avoid auth-lock deadlocks
+      setTimeout(() => {
+        global.BookStore.setAuthenticatedUser(nextUserId);
+      }, 0);
     }
   }
 
