@@ -356,12 +356,28 @@
 
       Store.clearCart();
       await Store.fetchBooks({ force: true });
-      global.SoundFX?.playCelebration();
+
+      renderCheckout();
+
+      try {
+        launchOrderConfetti();
+      } catch (confettiErr) {
+        console.warn("[Checkout] Confetti animation skipped:", confettiErr);
+      }
+
+      try {
+        if (typeof global.SoundFX?.playCelebration === "function") {
+          global.SoundFX.playCelebration();
+        } else if (typeof global.SoundFX?.playCartAdd === "function") {
+          global.SoundFX.playCartAdd();
+        }
+      } catch (soundErr) {
+        console.warn("[Checkout] Celebration sound skipped:", soundErr);
+      }
+
       global.Toast?.success("Your order has been placed!", {
         title: "Order Confirmed (Payment Pending)",
       });
-      renderCheckout();
-      launchOrderConfetti();
     } catch (err) {
       global.Toast?.error(err?.message || "Order submission failed.");
       if (submitBtn) {
