@@ -7,6 +7,9 @@ const searchButton = document.getElementById("search-button"),
 if (searchButton) {
   searchButton.addEventListener("click", () => {
     searchContent.classList.add("show-search");
+    setTimeout(() => {
+      document.getElementById("search-input")?.focus();
+    }, 150);
   });
 }
 
@@ -47,83 +50,58 @@ const shadowHeader = () => {
 window.addEventListener("scroll", shadowHeader);
 
 /*=============== HOME SWIPER ===============*/
-let swiperHome = new Swiper(".home_swiper", {
-  loop: true,
-  spaceBetween: -24,
-  grabCursor: true,
-  slidesPerView: "auto",
-  centeredSlides: "auto",
+if (document.querySelector(".home_swiper") && typeof Swiper !== "undefined") {
+  new Swiper(".home_swiper", {
+    loop: true,
+    spaceBetween: -24,
+    grabCursor: true,
+    slidesPerView: "auto",
+    centeredSlides: "auto",
 
-  autoplay: {
-    delay: 3000,
-    disableOnInteraction: false,
-  },
-
-  breakpoints: {
-    1220: {
-      spaceBetween: -32,
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
     },
-  },
-});
+
+    breakpoints: {
+      1220: {
+        spaceBetween: -32,
+      },
+    },
+  });
+}
 
 /*=============== FEATURED SWIPER ===============*/
-let swiperFeatured = new Swiper(".featured_swiper", {
-  loop: true,
-  spaceBetween: 16,
-  grabCursor: true,
-  slidesPerView: "auto",
-  centeredSlides: "auto",
+if (document.querySelector(".featured_swiper") && typeof Swiper !== "undefined") {
+  window.swiperFeatured = new Swiper(".featured_swiper", {
+    loop: false,
+    watchOverflow: true,
+    spaceBetween: 16,
+    grabCursor: true,
+    slidesPerView: "auto",
+    centeredSlides: false,
 
-  navigation: {
-    nextEl: ".swiper-button-next",
-    prevEl: ".swiper-button-prev",
-  },
-
-  breakpoints: {
-    1150: {
-      slidesPerView: 4,
-      centeredSlides: false,
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev",
     },
-  },
-});
 
-/*=============== NEW SWIPER ===============*/
-let swiperNew = new Swiper(".new_swiper", {
-  loop: true,
-  spaceBetween: 16,
-  grabCursor: true,
-  slidesPerView: "auto",
-
-  breakpoints: {
-    1150: {
-      slidesPerView: 3,
+    breakpoints: {
+      1150: {
+        slidesPerView: 4,
+        centeredSlides: false,
+      },
     },
-  },
-});
-
-/*=============== TESTIMONIAL SWIPER ===============*/
-let swiperTestimonial = new Swiper(".testimonial_swiper", {
-  loop: true,
-  spaceBetween: 16,
-  grabCursor: true,
-  slidesPerView: "auto",
-  centeredSlides: "auto",
-
-  breakpoints: {
-    1150: {
-      slidesPerView: 3,
-      centeredSlides: false,
-    },
-  },
-});
+  });
+}
 
 /*=============== SHOW SCROLL UP ===============*/
 const scrollUp = () => {
-  const scrollUp = document.getElementById("scroll-up");
-  // Add the .scroll-header class if the bottom scroll of the viewport is greater than 350
-  this.scrollY >= 350
-    ? scrollUp.classList.add("show-scroll")
-    : scrollUp.classList.remove("show-scroll");
+  const scrollUpEl = document.getElementById("scroll-up");
+  if (!scrollUpEl) return;
+  window.scrollY >= 350
+    ? scrollUpEl.classList.add("show-scroll")
+    : scrollUpEl.classList.remove("show-scroll");
 };
 window.addEventListener("scroll", scrollUp);
 
@@ -189,17 +167,24 @@ themeButton.addEventListener("click", () => {
 });
 
 /*=============== SCROLL REVEAL ANIMATION ===============*/
-const sr = ScrollReveal({
-  origin: "top",
-  distance: "60px",
-  duration: 2500,
-  delay: 400,
-  // reset: true, // Animations Repeat
-})
+if (typeof ScrollReveal !== "undefined") {
+  const sr = ScrollReveal({
+    origin: "top",
+    distance: "60px",
+    duration: 2500,
+    delay: 400,
+    // reset: true, // Animations Repeat
+  });
 
-sr.reveal(`.home_data, .featured_container, .new_container,
-           .join_data, .testimonial_container, .footer`)
-sr.reveal(`.home_images`, {delay: 600})
-sr.reveal(`.services_card`, {interval: 100})
-sr.reveal(`.discount_data`, {origin: "left"})
-sr.reveal(`.discount_images`, {origin: "right"})
+  sr.reveal(`.home_data, .featured_container, .new_container,
+             .join_data, .testimonial_container, .footer`);
+  sr.reveal(`.home_images`, { delay: 600 });
+  sr.reveal(`.services_card`, { interval: 100 });
+  sr.reveal(`.discount_data`, { origin: "left" });
+  sr.reveal(`.discount_images`, { origin: "right" });
+}
+
+/*=============== INITIALIZE BOOKSTORE DATA ===============*/
+if (window.BookStore) {
+  window.BookStore.fetchBooks();
+}
