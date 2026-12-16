@@ -189,3 +189,17 @@ themeButton.addEventListener("click", () => {
 });
 
 /*=============== SCROLL REVEAL ANIMATION ===============*/
+const sr = ScrollReveal({
+  origin: "top",
+  distance: "60px",
+  duration: 2500,
+  delay: 400,
+  // reset: true, // Animations Repeat
+})
+
+sr.reveal(`.home_data, .featured_container, .new_container,
+           .join_data, .testimonial_container, .footer`)
+sr.reveal(`.home_images`, {delay: 600})
+sr.reveal(`.services_card`, {interval: 100})
+sr.reveal(`.discount_data`, {origin: "left"})
+sr.reveal(`.discount_images`, {origin: "right"})
