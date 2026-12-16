@@ -32,6 +32,10 @@ if (loginButton) {
   });
 }
 
+if (loginContent && new URLSearchParams(window.location.search).get("login") === "1") {
+  loginContent.classList.add("show-login");
+}
+
 /* Login Hide */
 if (loginClose) {
   loginClose.addEventListener("click", () => {
