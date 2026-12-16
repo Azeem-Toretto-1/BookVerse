@@ -2379,3 +2379,96 @@ body.modal-open {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+/*=============== NAVBAR ACCOUNT UI ===============*/
+.nav_auth {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav_guest-menu,
+.nav_user-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nav_auth-login,
+.nav_logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: none;
+  color: var(--title-color);
+  font-size: var(--small-font-size);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+  transition: color .25s;
+}
+
+.nav_auth-login i,
+.nav_logout-btn i {
+  font-size: 1.2rem;
+}
+
+.nav_auth-login:hover,
+.nav_logout-btn:hover {
+  color: var(--first-color);
+}
+
+.nav_signup-link {
+  font-size: var(--smaller-font-size);
+  font-weight: var(--font-semi-bold);
+  color: var(--white-color);
+  background-color: var(--first-color);
+  padding: 0.38rem 0.7rem;
+  transition: box-shadow .25s;
+}
+
+.nav_signup-link:hover {
+  box-shadow: 0 4px 16px hsla(230, 72%, 32%, .3);
+}
+
+.nav_user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--small-font-size);
+  font-weight: var(--font-medium);
+  color: var(--title-color);
+  max-width: 140px;
+}
+
+.nav_user-pill i {
+  font-size: 1.15rem;
+  color: var(--first-color);
+}
+
+.nav_user-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav_logout-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media screen and (max-width: 576px) {
+  .nav_auth-text,
+  .nav_logout-text,
+  .nav_user-name {
+    display: none;
+  }
+
+  .nav_signup-link {
+    padding: 0.32rem 0.55rem;
+  }
+}
+
+.login_button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

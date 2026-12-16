@@ -86,8 +86,8 @@
             <!-- Sound Toggle Button -->
             <i class="ri-volume-up-line nav_sound-btn" id="sound-toggle" title="Toggle sound effects" aria-label="Mute sound effects"></i>
 
-            <!-- Login Button -->
-            <i class="ri-user-line login-button" id="login-button" title="Log in"></i>
+            <!-- Auth Account Slot -->
+            <div class="nav_auth" id="auth-nav-container"></div>
 
             <!-- Theme Button -->
             <i class="ri-moon-line change-theme" id="theme-button" title="Toggle theme"></i>
@@ -108,18 +108,27 @@
 
    <!--==================== LOGIN ====================-->
    <div class="login grid" id="login-content">
-      <form action="" class="login_form grid">
+      <form action="" class="login_form grid" id="login-form" novalidate>
          <h3 class="login_title">Log In</h3>
+
+         <div class="auth_alert" id="login-feedback" role="status" aria-live="polite" hidden></div>
 
          <div class="login_group grid">
             <div>
                <label for="login-email" class="login_label">Email</label>
-               <input type="email" placeholder="Write your email" id="login-email" class="login_input">
+               <input type="email" placeholder="Write your email" id="login-email" class="login_input" autocomplete="email" required>
+               <span class="auth_field-error" id="error-login-email"></span>
             </div>
 
             <div>
                <label for="login-pass" class="login_label">Password</label>
-               <input type="password" placeholder="Enter your password" id="login-pass" class="login_input">
+               <div class="auth_input-wrap">
+                  <input type="password" placeholder="Enter your password" id="login-pass" class="login_input auth_input-password" autocomplete="current-password" required>
+                  <button type="button" class="auth_toggle-pass" data-toggle-login-password="login-pass" aria-label="Show password" aria-pressed="false">
+                     <i class="ri-eye-line"></i>
+                  </button>
+               </div>
+               <span class="auth_field-error" id="error-login-pass"></span>
             </div>
          </div>
 
@@ -132,7 +141,7 @@
                You forgot your password
             </a>
 
-            <button type="submit" class="login_button button">Log In</button>
+            <button type="submit" class="login_button button" id="login-submit">Log In</button>
          </div>
       </form>
 
@@ -541,6 +550,7 @@
    <script src="./assets/js/catalog.js"></script>
    <script src="./assets/js/marquees.js"></script>
    <script src="./assets/js/newsletter.js"></script>
+   <script src="./assets/js/auth.js"></script>
 
    <!--=============== SCRIPT JS ===============-->
    <script src="assets/js/script.js"></script>
