@@ -111,6 +111,14 @@
     tone({ freq: 760, endFreq: 700, duration: 0.022, type: "sine", gain: 0.012 });
   }
 
+  function playCelebration() {
+    if (!canPlay("celebration", 1200)) return;
+    tone({ freq: 523.25, duration: 0.11, type: "sine", gain: 0.04, delay: 0 });
+    tone({ freq: 659.25, duration: 0.11, type: "sine", gain: 0.04, delay: 0.07 });
+    tone({ freq: 783.99, duration: 0.12, type: "sine", gain: 0.045, delay: 0.14 });
+    tone({ freq: 1046.5, duration: 0.22, type: "triangle", gain: 0.045, delay: 0.21 });
+  }
+
   function isMuted() {
     return muted;
   }
@@ -183,6 +191,7 @@
     playWishlist,
     playToast,
     playSearchType,
+    playCelebration,
     isMuted,
     setMuted,
     toggleMute,

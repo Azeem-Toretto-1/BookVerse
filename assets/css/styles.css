@@ -1719,12 +1719,17 @@ body.modal-open {
   pointer-events: auto;
 }
 
+.side-drawer.is-closing {
+  visibility: visible;
+  pointer-events: none;
+}
+
 .side-drawer__backdrop {
   position: absolute;
   inset: 0;
   background-color: hsla(230, 20%, 8%, .55);
   opacity: 0;
-  transition: opacity .3s ease;
+  transition: opacity .32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .side-drawer.is-open .side-drawer__backdrop {
@@ -1742,7 +1747,8 @@ body.modal-open {
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform .32s ease;
+  transition: transform .32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .side-drawer.is-open .side-drawer__panel {
@@ -3209,3 +3215,13 @@ body.modal-open {
     transition: none;
   }
 }
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: calc(var(--z-fixed) + 60);
+  pointer-events: none;
+}
+

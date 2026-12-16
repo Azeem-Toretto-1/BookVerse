@@ -11,6 +11,105 @@
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   let orderConfirmation = null;
+  let celebrationLaunched = false;
+
+  function launchOrderConfetti() {
+    if (celebrationLaunched) return;
+    if (
+      global.matchMedia &&
+      global.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    celebrationLaunched = true;
+    const canvas = document.createElement("canvas");
+    canvas.className = "confetti-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      canvas.remove();
+      return;
+    }
+
+    const resize = () => {
+      canvas.width = global.innerWidth;
+      canvas.height = global.innerHeight;
+    };
+    resize();
+
+    const colors = [
+      "hsl(0, 90%, 60%)",
+      "hsl(32, 95%, 58%)",
+      "hsl(52, 95%, 55%)",
+      "hsl(140, 75%, 50%)",
+      "hsl(195, 90%, 55%)",
+      "hsl(230, 85%, 62%)",
+      "hsl(285, 82%, 62%)",
+      "hsl(330, 88%, 62%)",
+    ];
+
+    const particles = Array.from({ length: 110 }, (_, i) => {
+      const fromLeft = i % 2 === 0;
+      const angle = fromLeft
+        ? -Math.PI / 4 + (Math.random() - 0.5) * 0.65
+        : (-3 * Math.PI) / 4 + (Math.random() - 0.5) * 0.65;
+      const speed = 7 + Math.random() * 10;
+      return {
+        x: fromLeft ? canvas.width * 0.15 : canvas.width * 0.85,
+        y: canvas.height * 0.72,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.22,
+        alpha: 1,
+      };
+    });
+
+    const start = performance.now();
+    const duration = 3200;
+
+    function frame(now) {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let alive = false;
+      for (const p of particles) {
+        p.vy += 0.24;
+        p.vx *= 0.99;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (elapsed > duration * 0.6) {
+          p.alpha = Math.max(0, 1 - (elapsed - duration * 0.6) / (duration * 0.4));
+        }
+
+        if (p.alpha > 0.01 && p.y < canvas.height + 40) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      }
+
+      if (alive && elapsed < duration) {
+        global.requestAnimationFrame(frame);
+      } else {
+        canvas.remove();
+      }
+    }
+
+    global.requestAnimationFrame(frame);
+  }
 
   function renderCheckout() {
     const root = document.getElementById("checkout-root");
@@ -257,11 +356,12 @@
 
       Store.clearCart();
       await Store.fetchBooks({ force: true });
-      global.SoundFX?.playCartAdd();
+      global.SoundFX?.playCelebration();
       global.Toast?.success("Your order has been placed!", {
         title: "Order Confirmed (Payment Pending)",
       });
       renderCheckout();
+      launchOrderConfetti();
     } catch (err) {
       global.Toast?.error(err?.message || "Order submission failed.");
       if (submitBtn) {

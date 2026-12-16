@@ -314,20 +314,49 @@
   }
 
   /* ==================== CART & WISHLIST DRAWERS ==================== */
+  const DRAWER_TRANSITION_MS = 320;
+  const drawerCloseTimers = new WeakMap();
+
+  function setDrawerVisibility(drawer, open) {
+    if (!drawer) return;
+    const pendingTimer = drawerCloseTimers.get(drawer);
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      drawerCloseTimers.delete(drawer);
+    }
+
+    if (open) {
+      drawer.classList.remove("is-closing");
+      // Ensure browser registers base state before adding .is-open
+      void drawer.offsetWidth;
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+    } else if (drawer.classList.contains("is-open")) {
+      drawer.classList.remove("is-open");
+      drawer.classList.add("is-closing");
+      drawer.setAttribute("aria-hidden", "true");
+      const timer = setTimeout(() => {
+        drawer.classList.remove("is-closing");
+        drawerCloseTimers.delete(drawer);
+      }, DRAWER_TRANSITION_MS);
+      drawerCloseTimers.set(drawer, timer);
+    }
+  }
+
   function openDrawer(type) {
     ensureOverlays();
     const id = type === "cart" ? "cart-drawer" : "wishlist-drawer";
     const otherId = type === "cart" ? "wishlist-drawer" : "cart-drawer";
-    document.getElementById(otherId)?.classList.remove("is-open");
-    document.getElementById(id)?.classList.add("is-open");
+    setDrawerVisibility(document.getElementById(otherId), false);
+    setDrawerVisibility(document.getElementById(id), true);
     document.body.classList.add("modal-open");
     if (type === "cart") renderCartDrawer();
     if (type === "wishlist") renderWishlistDrawer();
   }
 
   function closeDrawers() {
-    document.getElementById("cart-drawer")?.classList.remove("is-open");
-    document.getElementById("wishlist-drawer")?.classList.remove("is-open");
+    setDrawerVisibility(document.getElementById("cart-drawer"), false);
+    setDrawerVisibility(document.getElementById("wishlist-drawer"), false);
     if (!document.getElementById("quickview-modal")?.classList.contains("is-open")) {
       document.body.classList.remove("modal-open");
     }
