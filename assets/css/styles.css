@@ -2472,3 +2472,13 @@ body.modal-open {
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+@media screen and (max-width: 480px) {
+  .nav_actions {
+    column-gap: 0.65rem;
+  }
+
+  .nav_logo {
+    font-size: var(--small-font-size);
+  }
+}

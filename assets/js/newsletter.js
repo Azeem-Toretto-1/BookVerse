@@ -73,14 +73,11 @@
             global.Toast?.info("You are already subscribed to our newsletter.");
             return;
           }
-          // Graceful fallback if table hasn't been created in Supabase yet
+          // Surface real error if table hasn't been created in Supabase yet
           if (error.code === "PGRST205" || error.code === "42P01" || /not found/i.test(error.message)) {
-            saveLocalSubscribed(email);
-            global.Toast?.success("Subscribed! Welcome to our E-Book newsletter.", {
-              title: "Subscription Confirmed",
-            });
-            if (input) input.value = "";
-            return;
+            throw new Error(
+              "Newsletter service is not yet configured on Supabase. Please apply migration 001."
+            );
           }
           throw new Error(error.message);
         }

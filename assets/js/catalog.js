@@ -143,6 +143,13 @@
       renderCatalogGrid();
     });
     Store.on("books:error", renderCatalogGrid);
+
+    if (Store.state.books.length > 0) {
+      renderCategoryPills();
+      renderCatalogGrid();
+    } else if (Store.state.error) {
+      renderCatalogGrid();
+    }
   }
 
   if (document.readyState === "loading") {

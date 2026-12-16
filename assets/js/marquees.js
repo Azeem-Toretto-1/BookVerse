@@ -123,6 +123,10 @@
     Store.on("books:loading", renderNewBooksMarquee);
     Store.on("books:updated", renderNewBooksMarquee);
     Store.on("books:error", renderNewBooksMarquee);
+
+    if (Store.state.books.length > 0 || Store.state.error) {
+      renderNewBooksMarquee();
+    }
   }
 
   if (document.readyState === "loading") {
