@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+   <!--=============== FAVICON ===============-->
+   <link rel="shortcut icon" href="assets/img/favicon.png" type="image/x-icon">
+
+   <!--=============== REMIXICONS ===============-->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css">
+
+   <!--=============== CSS ===============-->
+   <link rel="stylesheet" href="assets/css/styles.css">
+
+   <title>Checkout - E-Book</title>
+</head>
+
+<body>
+   <!--==================== HEADER ====================-->
+   <header class="header" id="header">
+      <nav class="nav container">
+         <a href="index.html" class="nav_logo">
+            <i class="ri-book-3-line"></i> E-Book
+         </a>
+
+         <div class="nav_menu">
+            <ul class="nav_list">
+               <li class="nav_item">
+                  <a href="index.html#home" class="nav_link">
+                     <i class="ri-home-line"></i>
+                     <span>Home</span>
+                  </a>
+               </li>
+               <li class="nav_item">
+                  <a href="index.html#featured" class="nav_link">
+                     <i class="ri-book-3-line"></i>
+                     <span>Featured</span>
+                  </a>
+               </li>
+               <li class="nav_item">
+                  <a href="index.html#catalog" class="nav_link">
+                     <i class="ri-price-tag-3-line"></i>
+                     <span>Catalog</span>
+                  </a>
+               </li>
+               <li class="nav_item">
+                  <a href="index.html#new" class="nav_link">
+                     <i class="ri-bookmark-line"></i>
+                     <span>New Books</span>
+                  </a>
+               </li>
+            </ul>
+         </div>
+
+         <div class="nav_actions">
+            <button type="button" class="nav_action-btn" id="wishlist-button" aria-label="Open wishlist" title="Wishlist">
+               <i class="ri-heart-3-line"></i>
+               <span class="nav_badge" id="wishlist-badge">0</span>
+            </button>
+
+            <button type="button" class="nav_action-btn" id="cart-button" aria-label="Open cart" title="Shopping Cart">
+               <i class="ri-shopping-bag-3-line"></i>
+               <span class="nav_badge" id="cart-badge">0</span>
+            </button>
+
+            <i class="ri-volume-up-line nav_sound-btn" id="sound-toggle" title="Toggle sound effects" aria-label="Mute sound effects"></i>
+            <i class="ri-moon-line change-theme" id="theme-button" title="Toggle theme"></i>
+         </div>
+      </nav>
+   </header>
+
+   <!--==================== MAIN ====================-->
+   <main class="main">
+      <section class="checkout section" id="checkout">
+         <div class="container">
+            <a href="index.html#catalog" class="back-link">
+               <i class="ri-arrow-left-line"></i> Continue Shopping
+            </a>
+
+            <h1 class="section_title">Secure Checkout</h1>
+
+            <div id="checkout-root">
+               <!-- Populated dynamically by checkout.js -->
+            </div>
+         </div>
+      </section>
+   </main>
+
+   <!--==================== FOOTER ====================-->
+   <footer class="footer">
+      <div class="footer_container container grid">
+         <div>
+            <a href="index.html" class="footer_logo">
+               <i class="ri-book-3-line"></i> E-Book
+            </a>
+            <p class="footer_description">
+               Find and explore the best <br>
+               eBooks from all your <br>
+               favorite writers.
+            </p>
+         </div>
+
+         <div class="footer_data grid">
+            <div>
+               <h3 class="footer_title">About</h3>
+               <ul class="footer_links">
+                  <li><a href="#" class="footer_link">Awards</a></li>
+                  <li><a href="#" class="footer_link">FAQs</a></li>
+                  <li><a href="#" class="footer_link">Privacy policy</a></li>
+                  <li><a href="#" class="footer_link">Terms of services</a></li>
+               </ul>
+            </div>
+            <div>
+               <h3 class="footer_title">Contact</h3>
+               <ul class="footer_links">
+                  <li><address class="footer_info">e.book@email.com<br>0987-654-321</address></li>
+               </ul>
+            </div>
+         </div>
+      </div>
+
+      <span class="footer_copy">
+         &#169; All Rights Reserved By Azeem Toretto
+      </span>
+   </footer>
+
+   <!-- Supabase CDN -->
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   <script src="./assets/js/supabase.js"></script>
+
+   <!-- Storefront Modules -->
+   <script src="./assets/js/sound.js"></script>
+   <script src="./assets/js/toast.js"></script>
+   <script src="./assets/js/store.js"></script>
+   <script src="./assets/js/ui.js"></script>
+   <script src="./assets/js/checkout.js"></script>
+   <script src="./assets/js/script.js"></script>
+</body>
+
+</html>
