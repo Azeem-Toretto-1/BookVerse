@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+   <!--=============== FAVICON ===============-->
+   <link rel="shortcut icon" href="assets/img/favicon.png" type="image/x-icon">
+
+   <!--=============== REMIXICONS ===============-->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css">
+
+   <!--=============== CSS ===============-->
+   <link rel="stylesheet" href="assets/css/styles.css">
+
+   <title>My Dashboard - E-Book</title>
+</head>
+
+<body>
+   <!--==================== HEADER ====================-->
+   <header class="header" id="header">
+      <nav class="nav container">
+         <a href="index.html" class="nav_logo">
+            <i class="ri-book-3-line"></i> E-Book
+         </a>
+
+         <div class="nav_menu">
+            <ul class="nav_list">
+               <li class="nav_item">
+                  <a href="index.html#home" class="nav_link">
+                     <i class="ri-home-line"></i>
+                     <span>Home</span>
+                  </a>
+               </li>
+
+               <li class="nav_item">
+                  <a href="index.html#featured" class="nav_link">
+                     <i class="ri-book-3-line"></i>
+                     <span>Featured</span>
+                  </a>
+               </li>
+
+               <li class="nav_item">
+                  <a href="index.html#catalog" class="nav_link">
+                     <i class="ri-price-tag-3-line"></i>
+                     <span>Catalog</span>
+                  </a>
+               </li>
+
+               <li class="nav_item">
+                  <a href="index.html#new" class="nav_link">
+                     <i class="ri-bookmark-line"></i>
+                     <span>New Books</span>
+                  </a>
+               </li>
+            </ul>
+         </div>
+
+         <div class="nav_actions">
+            <button type="button" class="nav_action-btn" id="wishlist-button" aria-label="Open wishlist" title="Wishlist">
+               <i class="ri-heart-3-line"></i>
+               <span class="nav_badge" id="wishlist-badge">0</span>
+            </button>
+
+            <button type="button" class="nav_action-btn" id="cart-button" aria-label="Open cart" title="Shopping Cart">
+               <i class="ri-shopping-bag-3-line"></i>
+               <span class="nav_badge" id="cart-badge">0</span>
+            </button>
+
+            <i class="ri-volume-up-line nav_sound-btn" id="sound-toggle" title="Toggle sound effects" aria-label="Mute sound effects"></i>
+            <div class="nav_auth" id="auth-nav-container"></div>
+            <i class="ri-moon-line change-theme" id="theme-button" title="Toggle theme"></i>
+         </div>
+      </nav>
+   </header>
+
+   <!--==================== MAIN ====================-->
+   <main class="main">
+      <section class="dashboard section" id="dashboard-section">
+         <div class="container">
+            <!-- Auth verification loading state -->
+            <div class="state-box" id="dashboard-loading">
+               <i class="ri-loader-4-line state-box__icon auth_spin" aria-hidden="true"></i>
+               <h1 class="state-box__title">Loading Your Dashboard</h1>
+               <p class="state-box__message">Verifying your session and fetching your account data...</p>
+            </div>
+
+            <!-- Authenticated Dashboard Shell -->
+            <div class="dash_layout" id="dashboard-shell" hidden>
+               <!-- Sidebar Navigation -->
+               <aside class="dash_sidebar" aria-label="Dashboard navigation">
+                  <div class="dash_user-card">
+                     <div class="dash_avatar" id="dash-avatar" aria-hidden="true">U</div>
+                     <div class="dash_user-meta">
+                        <h2 class="dash_user-name" id="dash-sidebar-name">Reader</h2>
+                        <p class="dash_user-email" id="dash-sidebar-email"></p>
+                     </div>
+                  </div>
+
+                  <nav class="dash_nav" role="tablist" aria-label="Account sections">
+                     <button type="button" class="dash_nav-btn is-active" data-dash-tab="overview" role="tab" aria-selected="true">
+                        <i class="ri-dashboard-line"></i>
+                        <span>Overview</span>
+                     </button>
+
+                     <button type="button" class="dash_nav-btn" data-dash-tab="profile" role="tab" aria-selected="false">
+                        <i class="ri-user-settings-line"></i>
+                        <span>My Profile</span>
+                     </button>
+
+                     <button type="button" class="dash_nav-btn" data-dash-tab="orders" role="tab" aria-selected="false">
+                        <i class="ri-shopping-bag-3-line"></i>
+                        <span>My Orders</span>
+                     </button>
+
+                     <button type="button" class="dash_nav-btn" data-dash-tab="wishlist" role="tab" aria-selected="false">
+                        <i class="ri-heart-3-line"></i>
+                        <span>My Wishlist</span>
+                     </button>
+
+                     <button type="button" class="dash_nav-btn" data-dash-tab="settings" role="tab" aria-selected="false">
+                        <i class="ri-shield-keyhole-line"></i>
+                        <span>Account Settings</span>
+                     </button>
+
+                     <button type="button" class="dash_nav-btn dash_nav-btn--logout" id="dash-logout-btn">
+                        <i class="ri-logout-box-r-line"></i>
+                        <span>Logout</span>
+                     </button>
+                  </nav>
+               </aside>
+
+               <!-- Main Content Area -->
+               <div class="dash_content">
+                  <!-- 1. OVERVIEW PANEL -->
+                  <div class="dash_panel" id="panel-overview" role="tabpanel">
+                     <div class="dash_welcome">
+                        <div>
+                           <h1 class="dash_title" id="dash-welcome-title">Welcome back!</h1>
+                           <p class="dash_subtitle">Manage your profile, track orders, and explore your saved books.</p>
+                        </div>
+                        <a href="index.html#catalog" class="button dash_shop-btn">
+                           <i class="ri-book-open-line"></i> Browse Books
+                        </a>
+                     </div>
+
+                     <div class="dash_stats grid">
+                        <article class="dash_stat-card">
+                           <i class="ri-shopping-bag-3-line dash_stat-icon"></i>
+                           <div>
+                              <span class="dash_stat-value" id="stat-total-orders">0</span>
+                              <span class="dash_stat-label">Total Orders</span>
+                           </div>
+                        </article>
+
+                        <article class="dash_stat-card">
+                           <i class="ri-time-line dash_stat-icon"></i>
+                           <div>
+                              <span class="dash_stat-value" id="stat-pending-orders">0</span>
+                              <span class="dash_stat-label">Pending Orders</span>
+                           </div>
+                        </article>
+
+                        <article class="dash_stat-card">
+                           <i class="ri-heart-3-line dash_stat-icon"></i>
+                           <div>
+                              <span class="dash_stat-value" id="stat-wishlist-count">0</span>
+                              <span class="dash_stat-label">Wishlist Books</span>
+                           </div>
+                        </article>
+                     </div>
+
+                     <div class="dash_quick-links">
+                        <button type="button" class="dash_quick-btn" data-dash-jump="profile">
+                           <i class="ri-user-settings-line"></i> Edit Profile
+                        </button>
+                        <button type="button" class="dash_quick-btn" data-dash-jump="orders">
+                           <i class="ri-file-list-3-line"></i> Order History
+                        </button>
+                        <button type="button" class="dash_quick-btn" data-dash-jump="wishlist">
+                           <i class="ri-heart-3-line"></i> View Wishlist
+                        </button>
+                     </div>
+
+                     <div class="dash_card">
+                        <div class="dash_card-header">
+                           <h2 class="dash_card-title">Recent Orders</h2>
+                           <button type="button" class="dash_link-btn" data-dash-jump="orders">View All</button>
+                        </div>
+                        <div id="dash-recent-orders"></div>
+                     </div>
+                  </div>
+
+                  <!-- 2. MY PROFILE PANEL -->
+                  <div class="dash_panel" id="panel-profile" role="tabpanel" hidden>
+                     <div class="dash_card">
+                        <div class="dash_card-header">
+                           <h2 class="dash_card-title">My Profile</h2>
+                        </div>
+
+                        <div class="auth_alert" id="profile-feedback" role="status" aria-live="polite" hidden></div>
+
+                        <form class="dash_form grid" id="profile-form" novalidate>
+                           <div class="dash_form-row grid">
+                              <div>
+                                 <label for="profile-full-name" class="login_label">Full Name *</label>
+                                 <input type="text" id="profile-full-name" name="fullName" class="login_input" placeholder="Your full name" required minlength="2">
+                                 <span class="auth_field-error" id="error-profile-name"></span>
+                              </div>
+
+                              <div>
+                                 <label for="profile-email" class="login_label">Email Address</label>
+                                 <input type="email" id="profile-email" class="login_input dash_input-readonly" readonly>
+                                 <span class="dash_help">Email is managed by your authentication account.</span>
+                              </div>
+                           </div>
+
+                           <div class="dash_form-row grid">
+                              <div>
+                                 <label for="profile-id" class="login_label">Account ID</label>
+                                 <input type="text" id="profile-id" class="login_input dash_input-readonly" readonly>
+                              </div>
+
+                              <div>
+                                 <label for="profile-created" class="login_label">Member Since</label>
+                                 <input type="text" id="profile-created" class="login_input dash_input-readonly" readonly>
+                              </div>
+                           </div>
+
+                           <div>
+                              <button type="submit" class="button dash_submit" id="profile-submit">
+                                 <i class="ri-save-line"></i> Save Changes
+                              </button>
+                           </div>
+                        </form>
+                     </div>
+                  </div>
+
+                  <!-- 3. MY ORDERS PANEL -->
+                  <div class="dash_panel" id="panel-orders" role="tabpanel" hidden>
+                     <div class="dash_card">
+                        <div class="dash_card-header">
+                           <h2 class="dash_card-title">My Orders</h2>
+                           <button type="button" class="dash_link-btn" id="orders-refresh-btn">
+                              <i class="ri-refresh-line"></i> Refresh
+                           </button>
+                        </div>
+                        <div id="dash-orders-container"></div>
+                     </div>
+                  </div>
+
+                  <!-- 4. MY WISHLIST PANEL -->
+                  <div class="dash_panel" id="panel-wishlist" role="tabpanel" hidden>
+                     <div class="dash_card">
+                        <div class="dash_card-header">
+                           <h2 class="dash_card-title">My Wishlist</h2>
+                           <a href="index.html#catalog" class="dash_link-btn">Explore More</a>
+                        </div>
+                        <div class="dash_wishlist-grid grid" id="dash-wishlist-grid"></div>
+                     </div>
+                  </div>
+
+                  <!-- 5. ACCOUNT SETTINGS PANEL -->
+                  <div class="dash_panel" id="panel-settings" role="tabpanel" hidden>
+                     <div class="dash_card">
+                        <div class="dash_card-header">
+                           <h2 class="dash_card-title">Account Information</h2>
+                        </div>
+                        <div class="dash_info-list">
+                           <div class="dash_info-item">
+                              <span class="dash_info-label">Signed-in Email</span>
+                              <strong id="settings-email">-</strong>
+                           </div>
+                           <div class="dash_info-item">
+                              <span class="dash_info-label">Email Verification</span>
+                              <strong id="settings-verified">-</strong>
+                           </div>
+                           <div class="dash_info-item">
+                              <span class="dash_info-label">Last Sign In</span>
+                              <strong id="settings-last-signin">-</strong>
+                           </div>
+                        </div>
+                     </div>
+
+                     <div class="dash_card">
+                        <div class="dash_card-header">
+                           <h2 class="dash_card-title">Change Password</h2>
+                        </div>
+
+                        <div class="auth_alert" id="settings-password-feedback" role="status" aria-live="polite" hidden></div>
+
+                        <form class="dash_form grid" id="settings-password-form" novalidate>
+                           <div>
+                              <label for="settings-new-password" class="login_label">New Password</label>
+                              <div class="auth_input-wrap">
+                                 <input type="password" id="settings-new-password" class="login_input auth_input-password" placeholder="Enter new password" autocomplete="new-password" required>
+                                 <button type="button" class="auth_toggle-pass" data-toggle-dash-password="settings-new-password" aria-label="Show password" aria-pressed="false">
+                                    <i class="ri-eye-line"></i>
+                                 </button>
+                              </div>
+                              <span class="auth_field-error" id="error-settings-new-password"></span>
+
+                              <ul class="auth_password-rules" id="settings-password-rules" aria-label="Password requirements">
+                                 <li data-rule="length"><i class="ri-checkbox-blank-circle-line"></i> At least 8 characters</li>
+                                 <li data-rule="upper"><i class="ri-checkbox-blank-circle-line"></i> One uppercase letter</li>
+                                 <li data-rule="lower"><i class="ri-checkbox-blank-circle-line"></i> One lowercase letter</li>
+                                 <li data-rule="number"><i class="ri-checkbox-blank-circle-line"></i> One number</li>
+                                 <li data-rule="special"><i class="ri-checkbox-blank-circle-line"></i> One special character</li>
+                              </ul>
+                           </div>
+
+                           <div>
+                              <label for="settings-confirm-password" class="login_label">Confirm New Password</label>
+                              <div class="auth_input-wrap">
+                                 <input type="password" id="settings-confirm-password" class="login_input auth_input-password" placeholder="Re-enter new password" autocomplete="new-password" required>
+                                 <button type="button" class="auth_toggle-pass" data-toggle-dash-password="settings-confirm-password" aria-label="Show confirm password" aria-pressed="false">
+                                    <i class="ri-eye-line"></i>
+                                 </button>
+                              </div>
+                              <span class="auth_field-error" id="error-settings-confirm-password"></span>
+                           </div>
+
+                           <div class="dash_settings-actions">
+                              <button type="submit" class="button dash_submit" id="settings-password-submit">
+                                 <i class="ri-lock-password-line"></i> Update Password
+                              </button>
+                              <button type="button" class="catalog_clear" id="settings-logout-btn">
+                                 <i class="ri-logout-box-r-line"></i> Log Out of Session
+                              </button>
+                           </div>
+                        </form>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </section>
+   </main>
+
+   <!--==================== ORDER DETAILS MODAL ====================-->
+   <div class="qv-modal" id="order-details-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+      <div class="qv-modal__backdrop" data-close-order-modal></div>
+      <div class="qv-modal__dialog dash_order-dialog">
+         <button type="button" class="qv-modal__close" id="order-modal-close" aria-label="Close Order Details">
+            <i class="ri-close-line"></i>
+         </button>
+         <div id="order-modal-body"></div>
+      </div>
+   </div>
+
+   <!--==================== FOOTER ====================-->
+   <footer class="footer">
+      <div class="footer_container container grid">
+         <div>
+            <a href="index.html" class="footer_logo">
+               <i class="ri-book-3-line"></i> E-Book
+            </a>
+            <p class="footer_description">
+               Find and explore the best <br>
+               eBooks from all your <br>
+               favorite writers.
+            </p>
+         </div>
+
+         <div class="footer_data grid">
+            <div>
+               <h3 class="footer_title">About</h3>
+               <ul class="footer_links">
+                  <li><a href="#" class="footer_link">Awards</a></li>
+                  <li><a href="#" class="footer_link">FAQs</a></li>
+                  <li><a href="#" class="footer_link">Privacy policy</a></li>
+                  <li><a href="#" class="footer_link">Terms of services</a></li>
+               </ul>
+            </div>
+
+            <div>
+               <h3 class="footer_title">Contact</h3>
+               <ul class="footer_links">
+                  <li><address class="footer_info">e.book@email.com<br>0987-654-321</address></li>
+               </ul>
+            </div>
+         </div>
+      </div>
+
+      <span class="footer_copy">
+         &#169; All Rights Reserved By Azeem Toretto
+      </span>
+   </footer>
+
+   <!-- Supabase CDN -->
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   <script src="./assets/js/supabase.js"></script>
+
+   <!-- Storefront & Dashboard Modules -->
+   <script src="./assets/js/sound.js"></script>
+   <script src="./assets/js/toast.js"></script>
+   <script src="./assets/js/store.js"></script>
+   <script src="./assets/js/ui.js"></script>
+   <script src="./assets/js/auth.js"></script>
+   <script src="./assets/js/dashboard.js"></script>
+   <script src="./assets/js/script.js"></script>
+</body>
+
+</html>
