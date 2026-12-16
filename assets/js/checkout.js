@@ -238,6 +238,11 @@
             "Order service (create_order RPC) is not yet deployed on Supabase. Run the migration in supabase/migrations/001_ecommerce_rpc_and_newsletter.sql."
           );
         }
+        if (error.code === "42501" || /permission denied/i.test(error.message)) {
+          throw new Error(
+            "Please sign in to place an order (anonymous checkout is disabled by server security policy)."
+          );
+        }
         throw new Error(error.message || "Order could not be completed.");
       }
 
