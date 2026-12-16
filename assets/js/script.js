@@ -4,13 +4,20 @@ const searchButton = document.getElementById("search-button"),
   searchContent = document.getElementById("search-content");
 
 /* Search Show */
-if (searchButton) {
+if (searchButton && searchContent) {
   searchButton.addEventListener("click", () => {
     searchContent.classList.add("show-search");
     setTimeout(() => {
       document.getElementById("search-input")?.focus();
     }, 150);
   });
+}
+
+if (searchContent && new URLSearchParams(window.location.search).get("search") === "1") {
+  searchContent.classList.add("show-search");
+  setTimeout(() => {
+    document.getElementById("search-input")?.focus();
+  }, 150);
 }
 
 /* Search Hide */

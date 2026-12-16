@@ -34,41 +34,52 @@
     return "Account";
   }
 
-  /* ==================== NAVBAR ACCOUNT UI ==================== */
+  /* ==================== BOTTOM-LEFT AUTH DOCK ==================== */
+  function ensureAuthDock() {
+    let dock = document.getElementById("floating-auth-dock");
+    if (!dock) {
+      dock = document.createElement("div");
+      dock.id = "floating-auth-dock";
+      dock.className = "floating-auth-dock";
+      dock.setAttribute("aria-label", "Account controls");
+      document.body.appendChild(dock);
+    }
+    return dock;
+  }
+
   function renderNavAuth() {
-    const container = document.getElementById("auth-nav-container");
-    if (!container) return;
+    const container = ensureAuthDock();
 
     if (currentUser) {
       const name = escapeHTML(getDisplayName(currentUser));
       container.innerHTML = `
-        <div class="nav_user-menu">
-          <a href="dashboard.html" class="nav_user-pill nav_dashboard-link" title="Open Dashboard (${escapeHTML(currentUser.email || name)})">
+        <div class="auth-dock__group">
+          <a href="dashboard.html" class="auth-dock__user" title="Open Dashboard (${escapeHTML(currentUser.email || name)})">
             <i class="ri-dashboard-line" aria-hidden="true"></i>
-            <span class="nav_user-name">${name}</span>
+            <span class="auth-dock__name">${name}</span>
           </a>
-          <button type="button" class="nav_logout-btn" id="logout-button" aria-label="Log out" title="Log out">
+          <button type="button" class="auth-dock__logout" id="logout-button" aria-label="Log out" title="Log out">
             <i class="ri-logout-box-r-line" aria-hidden="true"></i>
-            <span class="nav_logout-text">Logout</span>
+            <span class="auth-dock__text">Logout</span>
           </button>
         </div>
       `;
     } else {
       const hasOverlay = Boolean(document.getElementById("login-content"));
       const loginControl = hasOverlay
-        ? `<button type="button" class="nav_auth-login" id="login-button" aria-label="Log in" title="Log in">
+        ? `<button type="button" class="auth-dock__login" id="login-button" aria-label="Log in" title="Log in">
              <i class="ri-user-line" aria-hidden="true"></i>
-             <span class="nav_auth-text">Login</span>
+             <span class="auth-dock__text">Login</span>
            </button>`
-        : `<a href="index.html?login=1" class="nav_auth-login" id="login-button" aria-label="Log in" title="Log in">
+        : `<a href="index.html?login=1" class="auth-dock__login" id="login-button" aria-label="Log in" title="Log in">
              <i class="ri-user-line" aria-hidden="true"></i>
-             <span class="nav_auth-text">Login</span>
+             <span class="auth-dock__text">Login</span>
            </a>`;
 
       container.innerHTML = `
-        <div class="nav_guest-menu">
+        <div class="auth-dock__group">
           ${loginControl}
-          <a href="signup.html" class="nav_signup-link" title="Create an account">Sign Up</a>
+          <a href="signup.html" class="auth-dock__signup" title="Create an account">Sign Up</a>
         </div>
       `;
     }
