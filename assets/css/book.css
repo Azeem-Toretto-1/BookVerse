@@ -1,0 +1,61 @@
+/*=============== BOOK DETAILS & CHECKOUT PAGES ===============*/
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--first-color);
+  font-weight: var(--font-medium);
+  margin-bottom: 1.75rem;
+}
+
+.book-detail-card {
+  display: grid;
+  gap: 2.5rem;
+  background-color: var(--container-color);
+  border: 2px solid var(--border-color);
+  padding: 2rem;
+  align-items: center;
+}
+
+.book-detail__media {
+  position: relative;
+  background-color: var(--body-color);
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.book-detail__img {
+  width: 240px;
+  max-height: 360px;
+  object-fit: contain;
+}
+
+.book-detail__title {
+  font-size: var(--h1-font-size);
+  margin-bottom: 0.4rem;
+}
+
+.book-detail__price {
+  font-size: 1.85rem;
+  font-weight: var(--font-semi-bold);
+  color: var(--title-color);
+}
+
+.book-detail__desc {
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+@media screen and (min-width: 820px) {
+  .book-detail-card {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+.checkout_layout {
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
