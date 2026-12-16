@@ -21,26 +21,17 @@ REVOKE ALL ON TABLE public.newsletter_subscribers FROM PUBLIC;
 REVOKE ALL ON TABLE public.newsletter_subscribers FROM anon, authenticated;
 GRANT INSERT ON TABLE public.newsletter_subscribers TO anon, authenticated;
 
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1
-    FROM pg_policies
-    WHERE schemaname = 'public'
-      AND tablename = 'newsletter_subscribers'
-      AND policyname = 'Allow public newsletter signup'
-  ) THEN
-    CREATE POLICY "Allow public newsletter signup"
-      ON public.newsletter_subscribers
-      FOR INSERT
-      TO anon, authenticated
-      WITH CHECK (
-        email IS NOT NULL
-        AND length(trim(email)) BETWEEN 5 AND 254
-        AND trim(email) ~* '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$'
-      );
-  END IF;
-END $$;
+DROP POLICY IF EXISTS "Allow public newsletter signup" ON public.newsletter_subscribers;
+
+CREATE POLICY "Allow public newsletter signup"
+  ON public.newsletter_subscribers
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (
+    email IS NOT NULL
+    AND length(trim(email)) BETWEEN 5 AND 254
+    AND trim(email) ~* '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$'
+  );
 
 -- ============================================================
 -- 2. SAFE SCHEMA EXTENSIONS FOR EXISTING `orders` TABLE
@@ -278,7 +269,6 @@ $$;
 REVOKE ALL ON FUNCTION public.create_order(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.create_order(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) FROM anon;
 GRANT EXECUTE ON FUNCTION public.create_order(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.create_order(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) TO service_role;
 
 -- SECURITY NOTE ON ANONYMOUS CHECKOUT:
 -- EXECUTE is intentionally NOT granted to `anon` by default.
