@@ -48,6 +48,10 @@ img {
   height: auto;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /*=============== THEME ===============*/
 /*========== Variables Dark theme ==========*/
 body.dark-theme {

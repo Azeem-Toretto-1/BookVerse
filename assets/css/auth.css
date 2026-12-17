@@ -95,6 +95,11 @@
   font-size: var(--small-font-size);
 }
 
+.auth_alert[hidden],
+.auth_alert:empty {
+  display: none;
+}
+
 .auth_alert i {
   font-size: 1.3rem;
   flex-shrink: 0;
