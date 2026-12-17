@@ -1,18 +1,22 @@
 /*=============== USER DASHBOARD ===============*/
 .dash_layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
   align-items: start;
+  width: 100%;
+  max-width: 100%;
 }
 
 @media screen and (min-width: 960px) {
   .dash_layout {
-    grid-template-columns: 270px 1fr;
+    grid-template-columns: 270px minmax(0, 1fr);
   }
 }
 
 .dash_sidebar {
+  min-width: 0;
+  max-width: 100%;
   background-color: var(--container-color);
   border: 2px solid var(--border-color);
   padding: 1.25rem;
@@ -60,8 +64,11 @@
 
 .dash_nav {
   display: flex;
+  flex-wrap: nowrap;
   gap: 0.45rem;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding-bottom: 0.25rem;
 }
 
@@ -106,6 +113,12 @@
 
 .dash_content {
   min-width: 0;
+  max-width: 100%;
+}
+
+.dash_panel {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dash_welcome {
@@ -117,23 +130,31 @@
   margin-bottom: 1.5rem;
 }
 
+.dash_welcome > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .dash_title {
   font-size: var(--h1-font-size);
   margin-bottom: 0.25rem;
+  overflow-wrap: break-word;
 }
 
 .dash_subtitle {
   font-size: var(--small-font-size);
+  overflow-wrap: break-word;
 }
 
 .dash_shop-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  max-width: 100%;
 }
 
 .dash_stats {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 1rem;
   margin-bottom: 1.25rem;
 }
@@ -142,9 +163,14 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
   padding: 1.25rem;
   background-color: var(--container-color);
   border: 2px solid var(--border-color);
+}
+
+.dash_stat-card > div {
+  min-width: 0;
 }
 
 .dash_stat-icon {
@@ -189,6 +215,8 @@
 }
 
 .dash_card {
+  min-width: 0;
+  max-width: 100%;
   background-color: var(--container-color);
   border: 2px solid var(--border-color);
   padding: 1.5rem;
@@ -197,9 +225,10 @@
 
 .dash_card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
   margin-bottom: 1.25rem;
 }
 
@@ -220,16 +249,23 @@
 
 .dash_form {
   gap: 1.1rem;
+  min-width: 0;
+}
+
+.dash_form > *,
+.dash_form-row > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dash_form-row {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
 @media screen and (min-width: 640px) {
   .dash_form-row {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -289,10 +325,14 @@
 
   .dash_table td {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 0.4rem;
     border-bottom: 1px solid var(--border-color);
     padding: 0.5rem 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .dash_table td:last-child {
@@ -378,11 +418,18 @@
   }
 }
 
+.dash_order-head > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .dash_order-meta-box {
+  min-width: 0;
   background-color: var(--body-color);
   border: 1px solid var(--border-color);
   padding: 0.9rem;
   font-size: var(--small-font-size);
+  overflow-wrap: anywhere;
 }
 
 .dash_order-meta-box h3 {
@@ -402,7 +449,7 @@
 }
 
 .dash_wishlist-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 1.15rem;
 }
 
@@ -450,6 +497,7 @@
 
 .dash_wish-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-top: auto;
@@ -463,15 +511,17 @@
 
 .dash_info-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 1rem;
 }
 
 .dash_info-item {
+  min-width: 0;
   background-color: var(--body-color);
   border: 1px solid var(--border-color);
   padding: 0.9rem;
   font-size: var(--small-font-size);
+  overflow-wrap: anywhere;
 }
 
 .dash_info-label {
@@ -494,5 +544,22 @@
 
 .nav_dashboard-link:hover {
   color: var(--first-color);
+}
+
+@media screen and (max-width: 576px) {
+  .dash_sidebar,
+  .dash_card {
+    padding: 1rem;
+  }
+
+  .dash_stat-card {
+    padding: 1rem;
+  }
+
+  .dash_submit,
+  .dash_settings-actions .catalog_clear {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
